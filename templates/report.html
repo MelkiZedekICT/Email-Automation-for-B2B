@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+
+{% block content %}
+<div class="page-header animate-in">
+    <h2>Analytics & Report</h2>
+    <p>Comprehensive overview of your outreach campaigns.</p>
+</div>
+
+<div class="grid-2">
+    <!-- ── Overview ─────────────────────────────────────────── -->
+    <div class="card animate-in animate-in-delay-1">
+        <div class="card-header">
+            <h3>Outreach Overview</h3>
+            <a href="{{ url_for('download_report') }}" class="btn btn-secondary btn-sm" target="_blank">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export CSV
+            </a>
+        </div>
+        
+        <div class="report-grid">
+            <div class="report-metric">
+                <div class="metric-value" style="color: var(--accent-indigo)">{{ summary.total_sent }}</div>
+                <div class="metric-label">Total Sent</div>
+            </div>
+            <div class="report-metric">
+                <div class="metric-value" style="color: var(--accent-emerald)">{{ summary.success_rate }}%</div>
+                <div class="metric-label">Success Rate</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 24px;">
+            <div class="chart-bar-container">
+                <div class="chart-bar-label">Delivered ({{ summary.total_success }})</div>
+                <div class="chart-bar-track">
+                    <div class="chart-bar-fill emerald" style="width: {{ (summary.total_success / (summary.total_sent or 1)) * 100 }}%"></div>
+                </div>
+            </div>
+            <div class="chart-bar-container">
+                <div class="chart-bar-label">Failed ({{ summary.total_failed }})</div>
+                <div class="chart-bar-track">
+                    <div class="chart-bar-fill rose" style="width: {{ (summary.total_failed / (summary.total_sent or 1)) * 100 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Sources Breakdown ────────────────────────────────── -->
+    <div class="card animate-in animate-in-delay-2">
+        <div class="card-header">
+            <h3>Lead Sources</h3>
+        </div>
+        {% if summary.top_sources %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Platform</th>
+                            <th style="text-align: right">Buyers Found</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for source, count in summary.top_sources.items() %}
+                        <tr>
+                            <td>{{ source }}</td>
+                            <td style="text-align: right; font-weight: 600; color: var(--text-primary)">{{ count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No source data available.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── Campaign History ─────────────────────────────────────── -->
+<div class="card mt-3 animate-in" style="animation-delay: 0.35s">
+    <div class="card-header">
+        <h3>Campaign History</h3>
+    </div>
+    {% if summary.recent_campaigns %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject Line</th>
+                        <th style="text-align:center">Total Targets</th>
+                        <th style="text-align:center">Delivered</th>
+                        <th style="text-align:center">Failed</th>
+                        <th style="text-align:right">Success Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for camp in summary.recent_campaigns %}
+                    <tr>
+                        <td style="font-weight: 500; color: var(--text-primary)">{{ camp.subject }}</td>
+                        <td style="text-align:center">{{ camp.total }}</td>
+                        <td style="text-align:center; color: var(--accent-emerald)">{{ camp.sent }}</td>
+                        <td style="text-align:center; color: var(--accent-rose)">{{ camp.failed }}</td>
+                        <td style="text-align:right">
+                            <span class="badge {{ 'badge-success' if camp.sent / camp.total > 0.8 else 'badge-warning' }}">
+                                {{ ((camp.sent / camp.total) * 100)|round(1) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <h3>No campaigns run yet</h3>
+            <p>Go to the Send Campaign page to launch your first outreach.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

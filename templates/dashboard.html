@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header animate-in">
+    <h2>Dashboard</h2>
+    <p>Real-time overview of your export outreach pipeline</p>
+</div>
+
+<!-- ── Stats Grid ──────────────────────────────────────────── -->
+<div class="stats-grid">
+    <div class="stat-card indigo animate-in animate-in-delay-1">
+        <div class="stat-label">Total Buyers</div>
+        <div class="stat-value">{{ stats.total_buyers }}</div>
+        <div class="stat-subtext">Discovered leads</div>
+    </div>
+    <div class="stat-card emerald animate-in animate-in-delay-2">
+        <div class="stat-label">Emails Sent</div>
+        <div class="stat-value">{{ stats.total_success }}</div>
+        <div class="stat-subtext">Successfully delivered</div>
+    </div>
+    <div class="stat-card rose animate-in animate-in-delay-3">
+        <div class="stat-label">Failed</div>
+        <div class="stat-value">{{ stats.total_failed }}</div>
+        <div class="stat-subtext">Delivery failures</div>
+    </div>
+    <div class="stat-card amber animate-in animate-in-delay-4">
+        <div class="stat-label">Success Rate</div>
+        <div class="stat-value">{{ stats.success_rate }}%</div>
+        <div class="stat-subtext">Campaign performance</div>
+    </div>
+    <div class="stat-card cyan animate-in animate-in-delay-5">
+        <div class="stat-label">Business Emails</div>
+        <div class="stat-value">{{ stats.business_count }}</div>
+        <div class="stat-subtext">AI-classified</div>
+    </div>
+    <div class="stat-card violet animate-in animate-in-delay-6">
+        <div class="stat-label">Individual Emails</div>
+        <div class="stat-value">{{ stats.individual_count }}</div>
+        <div class="stat-subtext">AI-classified</div>
+    </div>
+</div>
+
+<!-- ── Quick Actions ───────────────────────────────────────── -->
+<div class="grid-3 mb-3 animate-in" style="animation-delay: 0.35s">
+    <a href="{{ url_for('upload') }}" class="card" style="text-decoration:none; text-align:center; padding:32px">
+        <svg width="36" height="36" fill="none" stroke="var(--accent-indigo)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:12px"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+        <h3 style="color:var(--text-primary); font-size:0.95rem; margin-bottom:4px">Upload Leads</h3>
+        <p style="color:var(--text-muted); font-size:0.8rem">Import CSV buyer data</p>
+    </a>
+    <a href="{{ url_for('classify') }}" class="card" style="text-decoration:none; text-align:center; padding:32px">
+        <svg width="36" height="36" fill="none" stroke="var(--accent-violet)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:12px"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <h3 style="color:var(--text-primary); font-size:0.95rem; margin-bottom:4px">AI Classify</h3>
+        <p style="color:var(--text-muted); font-size:0.8rem">Segment with Gemini AI</p>
+    </a>
+    <a href="{{ url_for('send') }}" class="card" style="text-decoration:none; text-align:center; padding:32px">
+        <svg width="36" height="36" fill="none" stroke="var(--accent-emerald)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:12px"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <h3 style="color:var(--text-primary); font-size:0.95rem; margin-bottom:4px">Send Campaign</h3>
+        <p style="color:var(--text-muted); font-size:0.8rem">Launch email outreach</p>
+    </a>
+</div>
+
+<!-- ── Recent Buyers ───────────────────────────────────────── -->
+<div class="card animate-in" style="animation-delay: 0.4s">
+    <div class="card-header">
+        <h3>Recent Buyer Discoveries</h3>
+        <a href="{{ url_for('upload') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+
+    {% if recent_buyers %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Company</th>
+                    <th>Country</th>
+                    <th>Source</th>
+                    <th>Discovered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for buyer in recent_buyers %}
+                <tr>
+                    <td class="text-mono" style="color: var(--accent-indigo)">{{ buyer.email }}</td>
+                    <td>{{ buyer.company_name or '—' }}</td>
+                    <td>{{ buyer.country or '—' }}</td>
+                    <td><span class="badge badge-info">{{ buyer.source_platform }}</span></td>
+                    <td style="color: var(--text-muted)">{{ buyer.discovered_at[:10] if buyer.discovered_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+        <h3>No buyers yet</h3>
+        <p>Upload a CSV or run a search to discover potential buyers.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
