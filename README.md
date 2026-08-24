@@ -1,6 +1,6 @@
 # Export Automation System (API 3)
 
-A complete, end-to-end automation pipeline for discovering B2B export buyers (specifically for "Singing Bowls"), classifying them using Gemini AI, and executing automated Gmail outreach campaigns.
+A complete, end-to-end automation pipeline for discovering B2B export buyers , classifying them using Gemini AI, and executing automated Gmail outreach campaigns.
 
 This project fulfills the requirements for the API 3 Export Automation internship assessment, providing a professional, well-organized, and highly capable system.
 
